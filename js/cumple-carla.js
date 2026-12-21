@@ -56,25 +56,65 @@
       "No se encuentra la pista: " + tracks[trackIndex].file;
     disc.classList.remove("playing");
   });
-  const letter =
-    "Carla, hoy quería que tuvieras un rincón que fuera solamente tuyo. 💗\n\nEspero que este nuevo año te traiga muchísimas risas, momentos inesperados, personas que te hagan sentir bien y recuerdos que algún día mires y vuelvas a sonreír.\n\nGracias por todos esos momentos que, aunque parezcan pequeños, terminan siendo los que más se recuerdan. Y por supuesto, espero que disfrutes muchísimo de tu día.\n\nFeliz cumpleaños, Carla. 🎂✨";
-  let typed = false;
+  const letter = `Hoy es un día especial, porque hoy cumple años una de esas personas que llegan a tu vida de una manera inesperada y que, sin darte cuenta, terminan ocupando un lugar enorme en ella.
+
+**¡Felices 24 años, Carla! ❤️**
+
+A veces me paro a pensar en cómo empezó todo y me hace gracia pensar que una amistad tan bonita como la nuestra comenzara a través de una pantalla. Quién me iba a decir que, detrás de aquella conexión de internet, iba a encontrar a alguien con quien compartir tantas conversaciones, risas, momentos y recuerdos. Y es que, aunque nunca hubiéramos imaginado todo lo que vendría después, aquí seguimos, después de todos estos años.
+
+Puede que nuestra amistad no sea de esas en las que puedes quedar cualquier tarde, salir a dar una vuelta o tomar algo cuando te apetece. Nos separan kilómetros y muchas veces una pantalla, pero eso nunca ha impedido que exista una conexión de verdad. Porque al final, la amistad no se mide por la distancia que hay entre dos personas, sino por lo que significan la una para la otra.
+
+Durante estos años hemos compartido muchísimas cosas. Conversaciones interminables, tonterías que solo nosotros entendemos, risas, momentos buenos y también días en los que simplemente necesitúbamos que alguien estuviera ahí. Y aunque seguramente no siempre nos demos cuenta, todos esos pequeños momentos son los que han ido construyendo esta amistad.
+
+Quiero darte las gracias por ser parte de mi vida, por tu compañia, por las veces que me has escuchado, por las risas que me has sacado y por todos esos momentos en los que, incluso sin hacer nada extraordinario, has conseguido hacer que un día normal sea un poquito mejor.
+
+También quiero que sepas que valoro muchísimo tenerte cerca, aunque sea de esta manera. No todo el mundo tiene la suerte de encontrar personas con las que puede ser uno mismo, hablar de cualquier cosa y sentirse cómodo sin tener que fingir nada. Y para mí, tú eres una de esas personas.
+
+No sé qué nos depararán los próximos años, cuántas conversaciones nos quedan, cuántas anécdotas tendremos que contar o cuántas veces acabaremos riéndonos por cualquier tontería. Pero sí sé que me gustaría que siguieras formando parte de mi vida durante muchísimo tiempo. Que podamos seguir celebrando cumpleaños, compartiendo novedades, apoyándonos y creando recuerdos, hasta que algún día podamos mirar atrás y recordar todo lo que hemos vivido desde aquella primera conversación.
+
+Ojalá este nuevo año de vida te traiga todo aquello que deseas. Que encuentres motivos para sonreír incluso en los días complicados, que consigas cada una de las metas que te propongas, que conozcas lugares increíbles, que te rodees de personas que te quieran de verdad y, sobre todo, que nunca te falten motivos para ser feliz.
+
+Y, por supuesto, espero que algún día podamos dejar de depender de una pantalla para compartir momentos y podamos vivir muchas de esas experiencias en persona. Porque creo que todavía nos quedan muchísimas cosas por hacer y recuerdos por crear.
+
+**Carla, gracias por estos años, por tu amistad y por ser tú.** Puede que no te lo diga todos los días, pero eres una persona muy importante para mí y me alegro muchísimo de que nuestros caminos se cruzaran.
+
+Disfruta muchísimo de tus 24, porque te mereces todo lo bonito que estú por llegar. Nunca olvides lo especial que eres y lo mucho que vales.
+
+Y recuerda que aquí tienes a alguien que, a pesar de los kilómetros, siempre estará dispuesto a escucharte, apoyarte y compartir contigo tanto los buenos momentos como los no tan buenos.
+
+**Por muchos cumpleaños más, muchas risas, muchas conversaciones y muchos años de amistad.**
+
+Te quiero muchísimo, bestie. ❤️`;
   function typeLetter() {
-    if (typed) return;
-    typed = true;
-    const el = $("typedLetter"),
-      sig = $("letterSignature");
+    const el = $("typedLetter");
+    const parts = letter.split("**");
+    const intro = Array.from(parts[0]);
+    const text = document.createTextNode("");
+    const caret = document.createElement("span");
+    caret.className = "letter-caret";
+    el.setAttribute("aria-busy", "true");
+    el.append(text, caret);
+    function finish() {
+      text.data = parts[0];
+      caret.remove();
+      parts.slice(1).forEach((part, i) => {
+        if (i % 2) el.append(part);
+        else {
+          const bold = document.createElement("strong");
+          bold.textContent = part;
+          el.append(bold);
+        }
+      });
+      el.removeAttribute("aria-busy");
+      $("letterSignature").classList.add("show");
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return finish();
     let i = 0;
-    const tick = () => {
-      if (i < letter.length) {
-        el.textContent = letter.slice(0, ++i);
-        el.innerHTML += '<span class="letter-caret"></span>';
-        setTimeout(tick, 22);
-      } else {
-        el.innerHTML = letter.replaceAll("\n", "<br>");
-        sig.classList.add("show");
-      }
-    };
+    function tick() {
+      text.appendData(intro[i++]);
+      if (i < intro.length) setTimeout(tick, 16);
+      else finish();
+    }
     tick();
   }
   const lc = document.querySelector(".letter-card");
