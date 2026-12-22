@@ -1,4 +1,4 @@
-const CACHE_NAME = 'archivo-secreto-v32';
+const CACHE_NAME = 'archivo-secreto-v40';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -23,7 +23,12 @@ const STATIC_ASSETS = [
   './js/mural.js',
   './js/pwa-update.js',
   './manifest.json',
-  './assets/favicon.png'
+  './assets/favicon.png',
+  './js/inicio.js',
+  './css/portada.css',
+  './css/archivo.css',
+  './js/api-key.js',
+  './css/mural-nuevo.css'
 ];
 
 self.addEventListener('install', (event) => {

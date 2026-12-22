@@ -1,0 +1,44 @@
+/* Interior del archivo: un escritorio con cartas y fotos. Color según quién entra. */
+body[data-profile]{--tinta:#2d1f45;--acento:#d9468c;--suave:#ffe1ee}
+body[data-profile="alina"]{--acento:#4f5fd6;--suave:#dfe6ff}
+body[data-screen="app"],body[data-screen="intro"]{background:linear-gradient(170deg,var(--suave),#fbf8ff 55%,var(--suave)) fixed;color:var(--tinta);font-family:Figtree,sans-serif}
+#introScreen .intro-card{background:#fff;border-top:8px solid var(--acento);border-radius:6px 6px 28px 28px;text-align:center}
+#introScreen h2,#app h2,#app h3{font-family:"Young Serif",serif;font-weight:400;color:var(--tinta)}
+#app .hero{background:var(--tinta);color:#fff;border:0;border-radius:28px}
+#app .hero h2,#app .hero p{color:#fff}
+#app .hero h2{font-size:clamp(2rem,6vw,3.6rem);line-height:1.1}
+#app .hero-panel,#app .hero-panel *{color:var(--tinta)}
+#app .section{background:none;border:0;box-shadow:none;padding-inline:0}
+#app h3{font-size:clamp(1.6rem,4vw,2.3rem)}
+#app .security-section{display:none}
+
+#app .photo-card{background:#fff;padding:.7rem .7rem 1rem;border:0;border-radius:4px;box-shadow:0 18px 30px -20px rgba(45,31,69,.55);transform:rotate(-2deg);transition:transform .3s}
+#app .photo-card:nth-child(even){transform:rotate(2deg)}
+#app .photo-card:hover,#app .photo-card:focus-visible{transform:rotate(0) scale(1.04);z-index:2}
+#app .letter-card{background:repeating-linear-gradient(#fffdf8 0 31px,#eadff2 31px 32px);border:0;border-left:5px solid var(--acento);border-radius:4px;box-shadow:0 18px 30px -22px rgba(45,31,69,.6)}
+#app .letter-body{line-height:32px}
+#app .timeline{border-left:3px solid var(--acento);padding-left:1.25rem}
+#app .capsule-card{background:#fff;border:2px dashed var(--acento);border-radius:18px}
+#app .media-card,#app .playlist-item,#app .countdown-card{border-radius:18px;transition:transform .3s}
+#app .playlist-item.is-active{box-shadow:0 0 0 3px var(--acento)}
+
+@media (prefers-reduced-motion:no-preference){
+  #introScreen .intro-card{animation:abrir .9s cubic-bezier(.2,.8,.2,1) both}
+  #app .hero-copy>*{animation:subir .7s ease both}
+  #app .hero-copy>:nth-child(2){animation-delay:.12s}
+  #app .hero-copy>:nth-child(3){animation-delay:.24s}
+  #app .playlist-item.is-active{animation:latido 2.4s ease-in-out infinite}
+  /* Al hacer scroll, las cartas se despliegan y las fotos se posan (navegadores compatibles). */
+  @supports (animation-timeline:view()){
+    #app .letter-card,#app .capsule-card{animation:desplegar linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
+    #app .photo-card,#app .timeline-item{animation:posar linear backwards;animation-timeline:view();animation-range:entry 0% entry 55%}
+  }
+}
+@keyframes desplegar{from{opacity:0;transform:perspective(700px) rotateX(-40deg)}}
+@keyframes posar{from{opacity:0;translate:0 40px;scale:.92}}
+@keyframes latido{50%{transform:scale(1.02)}}
+
+/* Arreglos: texto visible en el panel y cabecera más contenida */
+#app .hero .hero-panel p,#app .hero .hero-panel span,#app .hero .hero-panel strong{color:var(--tinta)}
+#app .hero{align-items:start}
+#app .hero h2{font-size:clamp(1.9rem,3.6vw,2.8rem);max-width:none}

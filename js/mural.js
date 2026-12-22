@@ -166,7 +166,9 @@
       const locals = await this.getAllLocalRecords();
       if (locals.length > 0) {
         // Ordenar del más reciente al más antiguo
-        this.photos = locals.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        // Una sola copia de cada imagen
+        const unicas = [...new Map(locals.map(p => [p.image_data, p])).values()];
+        this.photos = unicas.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
         this.renderMural();
       }
     }
@@ -184,8 +186,21 @@
         if (Array.isArray(remotePhotos)) {
           // Fusionar con fotos locales y guardar en IndexedDB
           this.photos = remotePhotos;
+          // Reutiliza la copia local de cada foto y borra las sobrantes
+          const locales = await this.getAllLocalRecords();
+          const porImagen = new Map();
+          const sobrantes = [];
+          for (const l of locales) {
+            if (porImagen.has(l.image_data)) sobrantes.push(l.local_id);
+            else porImagen.set(l.image_data, l.local_id);
+          }
+          if (this.db && sobrantes.length) {
+            const store = this.db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME);
+            sobrantes.forEach(k => store.delete(k));
+          }
           for (const p of remotePhotos) {
-            await this.saveLocalRecord(p);
+            const local_id = porImagen.get(p.image_data);
+            await this.saveLocalRecord(local_id ? { ...p, local_id } : p);
           }
           this.renderMural();
           this.updateStatusBadge('online', '🟢 Conectado con la nube');
