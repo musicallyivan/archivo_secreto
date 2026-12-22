@@ -2,6 +2,22 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
+    <style>html:not(.authorized) { display: none; }</style>
+    <script>
+      try {
+        if (sessionStorage.getItem("carlaEntry") === "1") {
+          sessionStorage.removeItem("carlaEntry");
+          document.documentElement.classList.add("authorized");
+        }
+      } finally {
+        if (!document.documentElement.classList.contains("authorized")) {
+          location.replace("index.html");
+        }
+      }
+      window.addEventListener("pageshow", event => {
+        if (event.persisted) location.replace("index.html");
+      });
+    </script>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#ff8fc7" />
     <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png" />

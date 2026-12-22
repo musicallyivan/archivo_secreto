@@ -7,6 +7,7 @@ document.addEventListener("submit", (event) => {
     if (input && input.value.trim() === "cumple_carla") {
         event.preventDefault();
         event.stopImmediatePropagation();
+        sessionStorage.setItem("carlaEntry", "1");
         window.location.href = "cumple-carla.html";
     }
     if (input && input.value.trim() === "cumple_alina") {
@@ -158,9 +159,7 @@ const PROFILES_INFO = {
             { icon: "🎨", label: "Color fav", value: "Rosa" },
             { icon: "✨", label: "Concepto", value: "La Chispa pura" },
             { icon: "🎵", label: "Música", value: "Blessings & Raindance" }
-        ],
-        cornerUrl: "cumple-carla.html",
-        cornerLabel: "🎂 Abrir Rincón de Cumple de Carla 💗"
+        ]
     },
     Alina: {
         number: "02",
@@ -637,7 +636,8 @@ function openProfileInfo(profileKey) {
     if (infoQuote) infoQuote.textContent = data.quote;
     if (infoCornerLink) {
         infoCornerLink.href = data.cornerUrl || "#";
-        infoCornerLink.textContent = data.cornerLabel;
+        infoCornerLink.style.display = data.cornerUrl ? "" : "none";
+        infoCornerLink.textContent = data.cornerLabel || "";
         if (data.cornerUrl === "#") {
             infoCornerLink.onclick = (e) => {
                 e.preventDefault();
