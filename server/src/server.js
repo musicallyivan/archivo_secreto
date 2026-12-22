@@ -2,8 +2,19 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import pg from 'pg';
+import { createHash, timingSafeEqual } from 'node:crypto';
 
 const { Pool } = pg;
+
+// Clave de acceso a la API. Se define en Render, nunca en el repositorio.
+const ARCHIVE_KEY = process.env.ARCHIVE_KEY || '';
+if (ARCHIVE_KEY.length < 12) {
+  console.error('ARCHIVE_KEY is required (at least 12 characters).');
+  process.exit(1);
+}
+const digest = (value) => createHash('sha256').update(String(value)).digest();
+const expectedKey = digest(ARCHIVE_KEY);
+const failures = new Map();
 const app = express();
 const port = Number(process.env.PORT || 3000);
 
@@ -48,14 +59,30 @@ await pool.query(`
   )
 `);
 
-// CORS is a browser security policy, not API authentication. The API currently
-// has no private credentials in browser requests, so allow web clients to call it.
+app.set('trust proxy', 1);
 app.use(cors({
-  origin: true,
+  // Añade en ALLOWED_ORIGINS (separados por comas) otros dominios que uses.
+  origin: (process.env.ALLOWED_ORIGINS || 'https://archivo-secreto.musicallyivan.me').split(',').map((o) => o.trim()),
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type'],
+  allowedHeaders: ['Content-Type', 'X-Clave'],
   optionsSuccessStatus: 204
 }));
+
+// Todo /api (salvo health) exige la clave. Se comprueba antes de leer el cuerpo.
+app.use('/api', (req, res, next) => {
+  if (req.path === '/health') return next();
+  const now = Date.now();
+  let entry = failures.get(req.ip);
+  if (!entry || now > entry.until) entry = { count: 0, until: now + 15 * 60 * 1000 };
+  if (entry.count >= 10) return res.status(429).json({ error: 'Demasiados intentos. Espera 15 minutos.' });
+  const given = req.get('X-Clave');
+  if (given && timingSafeEqual(digest(given), expectedKey)) return next();
+  if (given) {
+    entry.count += 1;
+    failures.set(req.ip, entry);
+  }
+  return res.status(401).json({ error: 'Clave necesaria.' });
+});
 app.use(express.json({ limit: '15mb' }));
 
 app.get('/api/health', async (_req, res) => {
@@ -130,8 +157,8 @@ app.post('/api/mural-photos', async (req, res) => {
   const filter = String(req.body?.filter || 'natural').trim().slice(0, 32);
   const imageData = String(req.body?.image_data || '').trim();
 
-  if (!imageData) {
-    return res.status(400).json({ error: 'La imagen es obligatoria.' });
+  if (!/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/]+=*$/.test(imageData)) {
+    return res.status(400).json({ error: 'La imagen no es válida.' });
   }
 
   try {
