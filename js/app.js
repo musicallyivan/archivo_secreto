@@ -625,7 +625,7 @@ function openProfileInfo(profileKey) {
     if (infoNumber) infoNumber.textContent = data.number;
     if (infoAvatar) {
         if (data.photo) {
-            infoAvatar.innerHTML = `<img src="${escapeHtml(data.photo)}" alt="${escapeHtml(data.name)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;object-position:${data.photoPosition || 'center'};display:block;">`;
+            infoAvatar.innerHTML = `<img src="${escapeHtml(data.photo)}" alt="${escapeHtml(data.name)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;object-position:${escapeHtml(data.photoPosition || 'center')};display:block;">`;
         } else if (infoAvatarEmoji) {
             infoAvatar.innerHTML = `<span id="infoAvatarEmoji">${data.emoji}</span>`;
         }
@@ -937,7 +937,7 @@ function renderCustomProfileCard(name, profile) {
         <div class="preview-card-header">
             <span class="preview-card-num" style="background:${preset.hex}22; color:${preset.hex}">✦</span>
             <div class="preview-photo-wrap" style="border:3px solid rgba(255,255,255,0.95); box-shadow:0 8px 22px ${preset.hex}44">
-                ${info.photo ? `<img src="${escapeHtml(info.photo)}" alt="Foto de ${escapeHtml(name)}" class="preview-photo" style="object-position:${info.photoPosition || 'center'};" loading="lazy">` : `<div style="font-size:2rem;display:grid;place-items:center;height:100%">${preset.emoji}</div>`}
+                ${info.photo ? `<img src="${escapeHtml(info.photo)}" alt="Foto de ${escapeHtml(name)}" class="preview-photo" style="object-position:${escapeHtml(info.photoPosition || 'center')};" loading="lazy">` : `<div style="font-size:2rem;display:grid;place-items:center;height:100%">${preset.emoji}</div>`}
             </div>
             <strong class="preview-name">${escapeHtml(name)}</strong>
             <span class="preview-tagline">${escapeHtml(profile.tagline || 'archivo personalizado')}</span>

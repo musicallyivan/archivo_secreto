@@ -46,6 +46,9 @@
     }
   };
 
+  // Evita que un texto guardado en la nube se ejecute como código.
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
   class MuralApp {
     constructor() {
       this.db = null;
@@ -801,12 +804,12 @@
             <button type="button" class="toolbar-btn delete-btn" title="Eliminar del mural">🗑️</button>
           </div>
           <div class="polaroid-photo">
-            <img src="${photo.image_data}" alt="${photo.caption || 'Foto del mural'}" loading="lazy" />
+            <img src="${esc(photo.image_data)}" alt="${esc(photo.caption || 'Foto del mural')}" loading="lazy" />
           </div>
           <div class="polaroid-footer">
-            <p class="polaroid-caption">${photo.caption || 'Recuerdo especial'}</p>
+            <p class="polaroid-caption">${esc(photo.caption || 'Recuerdo especial')}</p>
             <span class="polaroid-meta">
-              <strong class="polaroid-author-badge">✦ ${photo.author || 'Anónimo'}</strong> · ${dateStr}
+              <strong class="polaroid-author-badge">✦ ${esc(photo.author || 'Anónimo')}</strong> · ${dateStr}
             </span>
           </div>
         `;
